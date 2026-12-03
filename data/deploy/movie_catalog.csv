@@ -1,0 +1,301 @@
+movieId,title,genres,rating_count,tmdbId
+2571,"Matrix, The (1999)",Action|Sci-Fi|Thriller,4937,603.0
+480,Jurassic Park (1993),Action|Adventure|Sci-Fi|Thriller,4913,329.0
+1270,Back to the Future (1985),Adventure|Comedy|Sci-Fi,4896,105.0
+356,Forrest Gump (1994),Comedy|Drama|Romance|War,4893,13.0
+296,Pulp Fiction (1994),Comedy|Crime|Drama|Thriller,4882,680.0
+1580,Men in Black (a.k.a. MIB) (1997),Action|Comedy|Sci-Fi,4870,607.0
+1198,Raiders of the Lost Ark (Indiana Jones and the Raiders of the Lost Ark) (1981),Action|Adventure,4851,85.0
+2762,"Sixth Sense, The (1999)",Drama|Horror|Mystery,4827,745.0
+1196,Star Wars: Episode V - The Empire Strikes Back (1980),Action|Adventure|Sci-Fi,4818,1891.0
+593,"Silence of the Lambs, The (1991)",Crime|Horror|Thriller,4818,274.0
+260,Star Wars: Episode IV - A New Hope (1977),Action|Adventure|Sci-Fi,4814,11.0
+780,Independence Day (a.k.a. ID4) (1996),Action|Adventure|Sci-Fi|Thriller,4794,602.0
+589,Terminator 2: Judgment Day (1991),Action|Sci-Fi,4786,280.0
+2716,Ghostbusters (a.k.a. Ghost Busters) (1984),Action|Comedy|Sci-Fi,4764,620.0
+1210,Star Wars: Episode VI - Return of the Jedi (1983),Action|Adventure|Sci-Fi,4763,1892.0
+1240,"Terminator, The (1984)",Action|Sci-Fi|Thriller,4727,218.0
+377,Speed (1994),Action|Romance|Thriller,4727,1637.0
+2858,American Beauty (1999),Comedy|Drama,4721,14.0
+318,"Shawshank Redemption, The (1994)",Crime|Drama,4701,278.0
+1291,Indiana Jones and the Last Crusade (1989),Action|Adventure,4696,89.0
+592,Batman (1989),Action|Crime|Thriller,4692,268.0
+3578,Gladiator (2000),Action|Adventure|Drama,4676,98.0
+1265,Groundhog Day (1993),Comedy|Fantasy|Romance,4670,137.0
+1036,Die Hard (1988),Action|Crime|Thriller,4655,562.0
+2628,Star Wars: Episode I - The Phantom Menace (1999),Action|Adventure|Sci-Fi,4639,1893.0
+1097,E.T. the Extra-Terrestrial (1982),Children|Drama|Sci-Fi,4619,601.0
+110,Braveheart (1995),Action|Drama|War,4606,197.0
+1,Toy Story (1995),Adventure|Animation|Children|Comedy|Fantasy,4589,862.0
+47,Seven (a.k.a. Se7en) (1995),Mystery|Thriller,4583,807.0
+648,Mission: Impossible (1996),Action|Adventure|Mystery|Thriller,4582,954.0
+1682,"Truman Show, The (1998)",Comedy|Drama|Sci-Fi,4570,37165.0
+2115,Indiana Jones and the Temple of Doom (1984),Action|Adventure|Fantasy,4569,87.0
+457,"Fugitive, The (1993)",Thriller,4563,5503.0
+50,"Usual Suspects, The (1995)",Crime|Mystery|Thriller,4562,629.0
+4993,"Lord of the Rings: The Fellowship of the Ring, The (2001)",Adventure|Fantasy,4562,120.0
+2028,Saving Private Ryan (1998),Action|Drama|War,4556,857.0
+2959,Fight Club (1999),Action|Crime|Drama|Thriller,4555,550.0
+32,Twelve Monkeys (a.k.a. 12 Monkeys) (1995),Mystery|Sci-Fi|Thriller,4540,63.0
+380,True Lies (1994),Action|Adventure|Comedy|Romance|Thriller,4498,36955.0
+1923,There's Something About Mary (1998),Comedy|Romance,4492,544.0
+1527,"Fifth Element, The (1997)",Action|Adventure|Comedy|Sci-Fi,4485,18.0
+1214,Alien (1979),Horror|Sci-Fi,4481,348.0
+1721,Titanic (1997),Drama|Romance,4470,597.0
+4306,Shrek (2001),Adventure|Animation|Children|Comedy|Fantasy|Romance,4467,808.0
+608,Fargo (1996),Comedy|Crime|Drama|Thriller,4466,275.0
+1704,Good Will Hunting (1997),Drama|Romance,4425,489.0
+3793,X-Men (2000),Action|Adventure|Sci-Fi,4419,36657.0
+2987,Who Framed Roger Rabbit? (1988),Adventure|Animation|Children|Comedy|Crime|Fantasy|Mystery,4415,856.0
+367,"Mask, The (1994)",Action|Comedy|Crime|Fantasy,4409,854.0
+150,Apollo 13 (1995),Adventure|Drama|IMAX,4400,568.0
+1961,Rain Man (1988),Drama,4386,380.0
+5349,Spider-Man (2002),Action|Adventure|Sci-Fi|Thriller,4363,557.0
+2916,Total Recall (1990),Action|Adventure|Sci-Fi|Thriller,4352,861.0
+1136,Monty Python and the Holy Grail (1975),Adventure|Comedy|Fantasy,4337,762.0
+2683,Austin Powers: The Spy Who Shagged Me (1999),Action|Adventure|Comedy,4332,817.0
+5952,"Lord of the Rings: The Two Towers, The (2002)",Adventure|Fantasy,4330,121.0
+2011,Back to the Future Part II (1989),Adventure|Comedy|Sci-Fi,4327,165.0
+586,Home Alone (1990),Children|Comedy,4314,771.0
+1517,Austin Powers: International Man of Mystery (1997),Action|Adventure|Comedy,4309,816.0
+1200,Aliens (1986),Action|Adventure|Horror|Sci-Fi,4304,679.0
+1089,Reservoir Dogs (1992),Crime|Mystery|Thriller,4299,500.0
+500,Mrs. Doubtfire (1993),Comedy|Drama,4290,788.0
+2174,Beetlejuice (1988),Comedy|Fantasy,4289,4011.0
+1101,Top Gun (1986),Action|Romance,4283,744.0
+5445,Minority Report (2002),Action|Crime|Mystery|Sci-Fi|Thriller,4277,180.0
+541,Blade Runner (1982),Action|Sci-Fi|Thriller,4276,78.0
+3996,"Crouching Tiger, Hidden Dragon (Wo hu cang long) (2000)",Action|Drama|Romance,4271,146.0
+4226,Memento (2000),Mystery|Thriller,4271,77.0
+733,"Rock, The (1996)",Action|Adventure|Thriller,4266,9802.0
+1387,Jaws (1975),Action|Horror,4260,578.0
+858,"Godfather, The (1972)",Crime|Drama,4255,238.0
+2997,Being John Malkovich (1999),Comedy|Drama|Fantasy,4243,492.0
+2291,Edward Scissorhands (1990),Drama|Fantasy|Romance,4242,162.0
+344,Ace Ventura: Pet Detective (1994),Comedy,4239,3049.0
+1573,Face/Off (1997),Action|Crime|Drama|Thriller,4230,754.0
+597,Pretty Woman (1990),Comedy|Romance,4217,114.0
+527,Schindler's List (1993),Drama|War,4197,424.0
+2918,Ferris Bueller's Day Off (1986),Comedy,4189,9377.0
+2797,Big (1988),Comedy|Drama|Fantasy|Romance,4188,2280.0
+4963,Ocean's Eleven (2001),Crime|Thriller,4172,161.0
+1258,"Shining, The (1980)",Horror,4168,694.0
+364,"Lion King, The (1994)",Adventure|Animation|Children|Drama|Musical|IMAX,4162,8587.0
+1393,Jerry Maguire (1996),Drama|Romance,4153,9390.0
+1917,Armageddon (1998),Action|Romance|Sci-Fi|Thriller,4153,95.0
+2012,Back to the Future Part III (1990),Adventure|Comedy|Sci-Fi|Western,4145,196.0
+736,Twister (1996),Action|Adventure|Romance|Thriller,4136,664.0
+2000,Lethal Weapon (1987),Action|Comedy|Crime|Drama,4119,941.0
+231,Dumb & Dumber (Dumb and Dumber) (1994),Adventure|Comedy,4102,8467.0
+1617,L.A. Confidential (1997),Crime|Film-Noir|Mystery|Thriller,4097,2118.0
+7153,"Lord of the Rings: The Return of the King, The (2003)",Action|Adventure|Drama|Fantasy,4095,122.0
+590,Dances with Wolves (1990),Adventure|Drama|Western,4071,581.0
+6539,Pirates of the Caribbean: The Curse of the Black Pearl (2003),Action|Adventure|Comedy|Fantasy,4048,22.0
+2706,American Pie (1999),Comedy|Romance,4047,2105.0
+165,Die Hard: With a Vengeance (1995),Action|Crime|Thriller,4043,1572.0
+1584,Contact (1997),Drama|Sci-Fi,4034,686.0
+153,Batman Forever (1995),Action|Adventure|Comedy|Crime,4032,414.0
+1784,As Good as It Gets (1997),Comedy|Drama|Romance,4017,2898.0
+1732,"Big Lebowski, The (1998)",Comedy|Crime,3993,115.0
+1206,"Clockwork Orange, A (1971)",Crime|Drama|Sci-Fi|Thriller,3980,185.0
+588,Aladdin (1992),Adventure|Animation|Children|Comedy|Musical,3965,812.0
+1222,Full Metal Jacket (1987),Drama|War,3957,600.0
+1246,Dead Poets Society (1989),Drama,3952,207.0
+4027,"O Brother, Where Art Thou? (2000)",Adventure|Comedy|Crime,3950,134.0
+1213,Goodfellas (1990),Crime|Drama,3943,769.0
+924,2001: A Space Odyssey (1968),Adventure|Drama|Sci-Fi,3936,62.0
+587,Ghost (1990),Comedy|Drama|Fantasy|Romance|Thriller,3933,251.0
+1208,Apocalypse Now (1979),Action|Drama|War,3928,28.0
+1193,One Flew Over the Cuckoo's Nest (1975),Drama,3923,510.0
+1610,"Hunt for Red October, The (1990)",Action|Adventure|Thriller,3920,1669.0
+1391,Mars Attacks! (1996),Action|Comedy|Sci-Fi,3895,75.0
+2617,"Mummy, The (1999)",Action|Adventure|Comedy|Fantasy|Horror|Thriller,3872,564.0
+5418,"Bourne Identity, The (2002)",Action|Mystery|Thriller,3865,2501.0
+4022,Cast Away (2000),Drama,3858,8358.0
+208,Waterworld (1995),Action|Adventure|Sci-Fi,3855,9804.0
+1197,"Princess Bride, The (1987)",Action|Adventure|Comedy|Fantasy|Romance,3846,2493.0
+3147,"Green Mile, The (1999)",Crime|Drama,3841,497.0
+6874,Kill Bill: Vol. 1 (2003),Action|Crime|Thriller,3841,24.0
+2791,Airplane! (1980),Comedy,3827,813.0
+4886,"Monsters, Inc. (2001)",Adventure|Animation|Children|Comedy|Fantasy,3826,585.0
+1968,"Breakfast Club, The (1985)",Comedy|Drama,3822,2108.0
+919,"Wizard of Oz, The (1939)",Adventure|Children|Fantasy|Musical,3814,630.0
+1370,Die Hard 2 (1990),Action|Adventure|Thriller,3810,1573.0
+5378,Star Wars: Episode II - Attack of the Clones (2002),Action|Adventure|Sci-Fi|IMAX,3808,1894.0
+4995,"Beautiful Mind, A (2001)",Drama|Romance,3805,453.0
+293,Léon: The Professional (a.k.a. The Professional) (Léon) (1994),Action|Crime|Drama|Thriller,3777,101.0
+6377,Finding Nemo (2003),Adventure|Animation|Children|Comedy,3773,12.0
+2985,RoboCop (1987),Action|Crime|Drama|Sci-Fi|Thriller,3765,5548.0
+778,Trainspotting (1996),Comedy|Crime|Drama,3761,627.0
+2054,"Honey, I Shrunk the Kids (1989)",Adventure|Children|Comedy|Fantasy|Sci-Fi,3754,9354.0
+1079,"Fish Called Wanda, A (1988)",Comedy|Crime,3743,623.0
+10,GoldenEye (1995),Action|Adventure|Thriller,3741,710.0
+1220,"Blues Brothers, The (1980)",Action|Comedy|Musical,3731,525.0
+1676,Starship Troopers (1997),Action|Sci-Fi,3727,563.0
+1259,Stand by Me (1986),Adventure|Drama,3725,235.0
+539,Sleepless in Seattle (1993),Comedy|Drama|Romance,3708,858.0
+1653,Gattaca (1997),Drama|Sci-Fi|Thriller,3705,782.0
+316,Stargate (1994),Action|Adventure|Sci-Fi,3703,2164.0
+3052,Dogma (1999),Adventure|Comedy|Fantasy,3699,1832.0
+3114,Toy Story 2 (1999),Adventure|Animation|Children|Comedy|Fantasy,3699,863.0
+6365,"Matrix Reloaded, The (2003)",Action|Adventure|Sci-Fi|Thriller|IMAX,3687,604.0
+1485,Liar Liar (1997),Comedy,3685,1624.0
+3623,Mission: Impossible II (2000),Action|Adventure|Thriller,3684,955.0
+1221,"Godfather: Part II, The (1974)",Crime|Drama,3683,240.0
+253,Interview with the Vampire: The Vampire Chronicles (1994),Drama|Horror,3682,628.0
+3948,Meet the Parents (2000),Comedy,3665,1597.0
+1407,Scream (1996),Comedy|Horror|Mystery|Thriller,3661,4232.0
+2640,Superman (1978),Action|Adventure|Sci-Fi,3658,1924.0
+3527,Predator (1987),Action|Sci-Fi|Thriller,3653,106.0
+2502,Office Space (1999),Comedy|Crime,3649,1542.0
+1073,Willy Wonka & the Chocolate Factory (1971),Children|Comedy|Fantasy|Musical,3639,252.0
+2355,"Bug's Life, A (1998)",Adventure|Animation|Children|Comedy,3637,9487.0
+2710,"Blair Witch Project, The (1999)",Drama|Horror|Thriller,3636,2667.0
+1954,Rocky (1976),Drama,3631,1366.0
+2194,"Untouchables, The (1987)",Action|Crime|Drama,3630,117.0
+4034,Traffic (2000),Crime|Drama|Thriller,3629,1900.0
+3481,High Fidelity (2000),Comedy|Drama|Romance,3627,243.0
+5989,Catch Me If You Can (2002),Crime|Drama,3623,640.0
+2,Jumanji (1995),Adventure|Children|Fantasy,3620,8844.0
+1307,When Harry Met Sally... (1989),Comedy|Romance,3613,639.0
+2396,Shakespeare in Love (1998),Comedy|Drama|Romance,3603,1934.0
+2329,American History X (1998),Crime|Drama,3599,73.0
+1080,Monty Python's Life of Brian (1979),Comedy,3590,583.0
+223,Clerks (1994),Comedy,3581,2292.0
+34,Babe (1995),Children|Drama,3580,9598.0
+1127,"Abyss, The (1989)",Action|Adventure|Sci-Fi|Thriller,3567,2756.0
+4896,Harry Potter and the Sorcerer's Stone (a.k.a. Harry Potter and the Philosopher's Stone) (2001),Adventure|Children|Fantasy,3561,671.0
+595,Beauty and the Beast (1991),Animation|Children|Fantasy|Musical|Romance|IMAX,3561,10020.0
+3977,Charlie's Angels (2000),Action|Comedy,3549,4327.0
+3897,Almost Famous (2000),Drama,3538,786.0
+1544,"Lost World: Jurassic Park, The (1997)",Action|Adventure|Sci-Fi|Thriller,3530,330.0
+39,Clueless (1995),Comedy|Romance,3529,9603.0
+2268,"Few Good Men, A (1992)",Crime|Drama|Thriller,3529,881.0
+1219,Psycho (1960),Crime|Horror,3527,539.0
+7438,Kill Bill: Vol. 2 (2004),Action|Drama|Thriller,3521,393.0
+1090,Platoon (1986),Drama|War,3519,792.0
+1608,Air Force One (1997),Action|Thriller,3508,9772.0
+111,Taxi Driver (1976),Crime|Drama|Thriller,3505,103.0
+4011,Snatch (2000),Comedy|Crime|Thriller,3498,107.0
+8636,Spider-Man 2 (2004),Action|Adventure|Sci-Fi|IMAX,3487,558.0
+6333,X2: X-Men United (2003),Action|Adventure|Sci-Fi|Thriller,3481,36658.0
+6,Heat (1995),Action|Crime|Thriller,3477,949.0
+2700,"South Park: Bigger, Longer and Uncut (1999)",Animation|Comedy|Musical,3472,9473.0
+3408,Erin Brockovich (2000),Drama,3457,462.0
+1625,"Game, The (1997)",Drama|Mystery|Thriller,3437,2649.0
+288,Natural Born Killers (1994),Action|Crime|Thriller,3431,241.0
+7361,Eternal Sunshine of the Spotless Mind (2004),Drama|Romance|Sci-Fi,3428,38.0
+6711,Lost in Translation (2003),Comedy|Drama|Romance,3427,153.0
+8961,"Incredibles, The (2004)",Action|Adventure|Animation|Children|Comedy,3420,9806.0
+750,Dr. Strangelove or: How I Learned to Stop Worrying and Love the Bomb (1964),Comedy|War,3411,935.0
+1641,"Full Monty, The (1997)",Comedy|Drama,3394,9427.0
+292,Outbreak (1995),Action|Drama|Sci-Fi|Thriller,3390,6950.0
+357,Four Weddings and a Funeral (1994),Comedy|Romance,3385,712.0
+788,"Nutty Professor, The (1996)",Comedy|Fantasy|Romance|Sci-Fi,3370,9327.0
+21,Get Shorty (1995),Comedy|Crime|Thriller,3360,8012.0
+33794,Batman Begins (2005),Action|Crime|IMAX,3344,272.0
+2353,Enemy of the State (1998),Action|Thriller,3320,9798.0
+3751,Chicken Run (2000),Animation|Children|Comedy,3320,7443.0
+19,Ace Ventura: When Nature Calls (1995),Comedy,3299,9273.0
+434,Cliffhanger (1993),Action|Adventure|Thriller,3292,9350.0
+442,Demolition Man (1993),Action|Adventure|Sci-Fi,3281,9739.0
+4973,"Amelie (Fabuleux destin d'Amélie Poulain, Le) (2001)",Comedy|Romance,3278,194.0
+454,"Firm, The (1993)",Drama|Thriller,3272,37233.0
+4878,Donnie Darko (2001),Drama|Mystery|Sci-Fi|Thriller,3267,141.0
+2712,Eyes Wide Shut (1999),Drama|Mystery|Thriller,3267,345.0
+95,Broken Arrow (1996),Action|Adventure|Thriller,3265,9208.0
+912,Casablanca (1942),Drama|Romance,3261,289.0
+1225,Amadeus (1984),Drama,3260,279.0
+1380,Grease (1978),Comedy|Musical|Romance,3251,621.0
+1266,Unforgiven (1992),Drama|Western,3245,33.0
+551,"Nightmare Before Christmas, The (1993)",Animation|Children|Fantasy|Musical,3228,9479.0
+2542,"Lock, Stock & Two Smoking Barrels (1998)",Comedy|Crime|Thriller,3226,100.0
+353,"Crow, The (1994)",Action|Crime|Fantasy|Thriller,3215,9495.0
+185,"Net, The (1995)",Action|Crime|Thriller,3198,1642.0
+104,Happy Gilmore (1996),Comedy,3164,9614.0
+349,Clear and Present Danger (1994),Action|Crime|Drama|Thriller,3145,9331.0
+1500,Grosse Pointe Blank (1997),Comedy|Crime|Romance,3141,9434.0
+1394,Raising Arizona (1987),Comedy,3137,378.0
+16,Casino (1995),Crime|Drama,3135,524.0
+5816,Harry Potter and the Chamber of Secrets (2002),Adventure|Fantasy,3133,672.0
+508,Philadelphia (1993),Drama,3131,9800.0
+8360,Shrek 2 (2004),Adventure|Animation|Children|Comedy|Musical|Romance,3116,809.0
+32587,Sin City (2005),Action|Crime|Film-Noir|Mystery|Thriller,3096,187.0
+368,Maverick (1994),Adventure|Comedy|Western,3083,9359.0
+2692,Run Lola Run (Lola rennt) (1998),Action|Crime,3079,104.0
+784,"Cable Guy, The (1996)",Comedy|Thriller,3078,9894.0
+923,Citizen Kane (1941),Drama|Mystery,3057,15.0
+832,Ransom (1996),Crime|Thriller,3042,3595.0
+5669,Bowling for Columbine (2002),Documentary,3037,1430.0
+1247,"Graduate, The (1967)",Comedy|Drama|Romance,2978,37247.0
+1288,This Is Spinal Tap (1984),Comedy,2978,11031.0
+141,"Birdcage, The (1996)",Comedy,2944,11000.0
+2081,"Little Mermaid, The (1989)",Animation|Children|Comedy|Musical|Romance,2937,10144.0
+1374,Star Trek II: The Wrath of Khan (1982),Action|Adventure|Sci-Fi|Thriller,2901,154.0
+1356,Star Trek: First Contact (1996),Action|Adventure|Sci-Fi|Thriller,2859,199.0
+904,Rear Window (1954),Mystery|Thriller,2853,567.0
+474,In the Line of Fire (1993),Action|Thriller,2838,9386.0
+594,Snow White and the Seven Dwarfs (1937),Animation|Children|Drama|Fantasy|Musical,2804,408.0
+25,Leaving Las Vegas (1995),Drama|Romance,2793,451.0
+786,Eraser (1996),Action|Drama|Thriller,2785,9268.0
+520,Robin Hood: Men in Tights (1993),Comedy,2782,8005.0
+2324,Life Is Beautiful (La Vita è bella) (1997),Comedy|Drama|Romance|War,2779,637.0
+1748,Dark City (1998),Adventure|Film-Noir|Sci-Fi|Thriller,2776,2666.0
+440,Dave (1993),Comedy|Romance,2766,11566.0
+173,Judge Dredd (1995),Action|Crime|Sci-Fi,2757,9482.0
+161,Crimson Tide (1995),Drama|Thriller|War,2752,8963.0
+329,Star Trek: Generations (1994),Adventure|Drama|Sci-Fi,2739,193.0
+337,What's Eating Gilbert Grape (1993),Drama,2735,1587.0
+1201,"Good, the Bad and the Ugly, The (Buono, il brutto, il cattivo, Il) (1966)",Action|Adventure|Western,2729,429.0
+555,True Romance (1993),Crime|Thriller,2722,319.0
+1278,Young Frankenstein (1974),Comedy|Fantasy,2677,3034.0
+3949,Requiem for a Dream (2000),Drama,2676,641.0
+163,Desperado (1995),Action|Romance|Western,2670,8068.0
+1252,Chinatown (1974),Crime|Film-Noir|Mystery|Thriller,2652,829.0
+1183,"English Patient, The (1996)",Drama|Romance|War,2652,409.0
+235,Ed Wood (1994),Comedy|Drama,2651,522.0
+44191,V for Vendetta (2006),Action|Sci-Fi|Thriller|IMAX,2612,752.0
+300,Quiz Show (1994),Drama,2609,11450.0
+1304,Butch Cassidy and the Sundance Kid (1969),Action|Western,2605,642.0
+410,Addams Family Values (1993),Children|Comedy|Fantasy,2553,2758.0
+553,Tombstone (1993),Action|Drama|Western,2551,11969.0
+370,Naked Gun 33 1/3: The Final Insult (1994),Action|Comedy,2538,36593.0
+908,North by Northwest (1959),Action|Adventure|Mystery|Romance|Thriller,2522,213.0
+1234,"Sting, The (1973)",Comedy|Crime,2514,9277.0
+920,Gone with the Wind (1939),Drama|Romance|War,2477,770.0
+4848,Mulholland Drive (2001),Crime|Drama|Film-Noir|Mystery|Thriller,2472,1018.0
+8622,Fahrenheit 9/11 (2004),Documentary,2461,1777.0
+48516,"Departed, The (2006)",Crime|Drama|Thriller,2450,1422.0
+1207,To Kill a Mockingbird (1962),Drama,2422,595.0
+653,Dragonheart (1996),Action|Adventure|Fantasy,2410,8840.0
+36,Dead Man Walking (1995),Crime|Drama,2403,687.0
+339,While You Were Sleeping (1995),Comedy|Romance,2392,2064.0
+11,"American President, The (1995)",Comedy|Drama|Romance,2388,9087.0
+160,Congo (1995),Action|Adventure|Mystery|Sci-Fi,2365,10329.0
+8464,Super Size Me (2004),Comedy|Documentary|Drama,2313,9372.0
+420,Beverly Hills Cop III (1994),Action|Comedy|Crime|Thriller,2308,306.0
+58559,"Dark Knight, The (2008)",Action|Crime|Drama|IMAX,2273,155.0
+1230,Annie Hall (1977),Comedy|Romance,2254,703.0
+1148,Wallace & Gromit: The Wrong Trousers (1993),Animation|Children|Comedy|Crime,2220,531.0
+317,"Santa Clause, The (1994)",Comedy|Drama|Fantasy,2205,11395.0
+62,Mr. Holland's Opus (1995),Drama,2205,2054.0
+266,Legends of the Fall (1994),Drama|Romance|War|Western,2165,4476.0
+509,"Piano, The (1993)",Drama|Romance,2161,713.0
+708,"Truth About Cats & Dogs, The (1996)",Comedy|Romance,2134,8866.0
+350,"Client, The (1994)",Drama|Mystery|Thriller,2121,10731.0
+913,"Maltese Falcon, The (1941)",Film-Noir|Mystery,1962,963.0
+432,City Slickers II: The Legend of Curly's Gold (1994),Adventure|Comedy|Western,1905,11310.0
+17,Sense and Sensibility (1995),Drama|Romance,1809,4584.0
+497,Much Ado About Nothing (1993),Comedy|Romance,1752,11971.0
+1245,Miller's Crossing (1990),Crime|Drama|Film-Noir|Thriller,1644,379.0
+79132,Inception (2010),Action|Crime|Drama|Mystery|Sci-Fi|Thriller|IMAX,1571,27205.0
+2064,Roger & Me (1989),Documentary,1548,1779.0
+1179,"Grifters, The (1990)",Crime|Drama|Film-Noir,1366,18129.0
+1212,"Third Man, The (1949)",Film-Noir|Mystery|Thriller,1320,1092.0
+246,Hoop Dreams (1994),Documentary,1235,14275.0
+922,Sunset Blvd. (a.k.a. Sunset Boulevard) (1950),Drama|Film-Noir|Romance,1229,599.0
+5785,Jackass: The Movie (2002),Action|Comedy|Documentary,1116,9012.0
+34072,"March of the Penguins (Marche de l'empereur, La) (2005)",Documentary,1020,1667.0
+162,Crumb (1994),Documentary,948,26564.0
+6331,Spellbound (2002),Documentary,906,16636.0
+1147,When We Were Kings (1996),Documentary,813,10548.0
