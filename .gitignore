@@ -221,3 +221,12 @@ __marimo__/
 
 # Streamlit
 .streamlit/secrets.toml
+
+# Virtual environment
+.venv/
+
+# MovieLens datasets
+data/raw/
+data/sample/
+# macOS
+.DS_Store
