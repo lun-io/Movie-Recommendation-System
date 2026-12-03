@@ -2,7 +2,6 @@
 from pathlib import Path
 import pandas as pd
 
-DATA_DIR = Path("data/sample")
 MODEL_DIR = Path("models")
 
 # Hybrid model weights
@@ -10,7 +9,7 @@ KNN_WEIGHT = 0.5
 CONTENT_WEIGHT = 0.5
 
 # Load data
-movies = pd.read_csv(DATA_DIR / "movies.csv")
+movies = pd.read_csv("data/deploy/movie_catalog.csv")
 
 knn_sim = pd.read_csv(
     MODEL_DIR / "knn_similarity.csv",

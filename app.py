@@ -14,21 +14,15 @@ st.set_page_config(
     initial_sidebar_state="collapsed"
 )
 
-DATA_DIR = Path("data/sample")
 
 
 @st.cache_data
 def load_movies():
-    return pd.read_csv(DATA_DIR / "movies.csv")
-
+    return pd.read_csv("data/deploy/movie_catalog.csv")
 
 @st.cache_data
 def load_popularity():
-    ratings = pd.read_csv(
-        DATA_DIR / "ratings.csv",
-        usecols=["movieId"]
-    )
-    return ratings["movieId"].value_counts()
+    return movies.set_index("movieId")["rating_count"]
 
 
 movies = load_movies()
@@ -59,8 +53,8 @@ def go_to_step(step):
 
 # Header
 st.title("🎬 Movie Recommender")
+st.caption("Deployment test v1")
 st.caption("Discover your next favorite movie.")
-
 
 # Progress navigation
 step_labels = ["01 Genres", "02 Movies", "03 For You"]

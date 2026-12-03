@@ -230,3 +230,7 @@ data/raw/
 data/sample/
 # macOS
 .DS_Store
+
+# Deployment data and precomputed models
+data/deploy/
+models/

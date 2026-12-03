@@ -6,16 +6,19 @@ import requests
 import streamlit as st
 
 # File paths and TMDb settings
-LINKS_PATH = Path("data/raw/links.csv")
+CATALOG_PATH = Path("data/deploy/movie_catalog.csv")
 TMDB_API_URL = "https://api.themoviedb.org/3/movie/"
 TMDB_IMAGE_URL = "https://image.tmdb.org/t/p/w342"
 
 
 # Load MovieLens -> TMDb ID mapping
+
 @st.cache_data
 def load_links():
-    links = pd.read_csv(LINKS_PATH)
-    return links.set_index("movieId")["tmdbId"].to_dict()
+    catalog = pd.read_csv(CATALOG_PATH)
+
+    return catalog.set_index("movieId")["tmdbId"].to_dict()
+
 
 
 # Fetch poster URL from TMDb
