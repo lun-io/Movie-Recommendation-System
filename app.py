@@ -46,15 +46,26 @@ for key, value in defaults.items():
         st.session_state[key] = value
 
 
+# Track the furthest step the user has unlocked
+if "max_unlocked_step" not in st.session_state:
+    st.session_state.max_unlocked_step = st.session_state.current_step
+
+
+
 def go_to_step(step):
     st.session_state.current_step = step
+    st.session_state.max_unlocked_step = max(
+        st.session_state.max_unlocked_step,
+        step
+    )
     st.rerun()
+
 
 
 # Header
 st.title("🎬 Movie Recommender")
-st.caption("Deployment test v1")
 st.caption("Discover your next favorite movie.")
+
 
 # Progress navigation
 step_labels = ["01 Genres", "02 Movies", "03 For You"]
@@ -66,13 +77,19 @@ for i, label in enumerate(step_labels, start=1):
             i == st.session_state.current_step
         )
 
-        st.button(
+        is_unlocked = (
+            i <= st.session_state.max_unlocked_step
+        )
+
+        if st.button(
             label,
             type="primary" if is_current else "secondary",
-            disabled=not is_current,
+            disabled=not is_unlocked or is_current,
             use_container_width=True,
             key=f"step_indicator_{i}"
-        )
+        ):
+            go_to_step(i)
+
 
 
 st.divider()
@@ -158,6 +175,24 @@ elif st.session_state.current_step == 2:
         ascending=False
     )
 
+    
+    # Search movies by title within selected genres
+    search_query = st.text_input(
+        "Search movies by title",
+        placeholder="e.g. Matrix",
+        key="movie_search_query"
+    )
+
+    if search_query.strip():
+        filtered_movies = filtered_movies[
+            filtered_movies["title"].str.contains(
+                search_query.strip(),
+                case=False,
+                regex=False,
+                na=False
+            )
+        ]
+    
     st.caption(
         f"{len(filtered_movies)} movies available."
     )
@@ -359,11 +394,36 @@ elif st.session_state.current_step == 3:
                             f"{movie['hybrid_score']:.3f}"
                         )
 
-                        st.selectbox(
-                            "Your feedback",
-                            options=feedback_options,
-                            key=key
-                        )
+
+                        # One-click movie feedback buttons
+                        feedback_buttons = [
+                            ("👍 Like", "Like"),
+                            ("👎 Dislike", "Dislike"),
+                            ("📌 Watchlist", "Want to Watch"),
+                            ("🙈 Not Seen", "Not Seen"),
+                        ]
+
+                        button_cols = st.columns(2, gap="small")
+
+                        for i, (label, choice) in enumerate(feedback_buttons):
+                            with button_cols[i % 2]:
+                                is_selected = (
+                                    st.session_state[key] == choice
+                                )
+
+                                if st.button(
+                                    label,
+                                    key=f"reaction_{mid}_{i}",
+                                    type="primary" if is_selected else "secondary",
+                                    use_container_width=True
+                                ):
+                                    if is_selected:
+                                        st.session_state[key] = "No feedback"
+                                    else:
+                                        st.session_state[key] = choice
+
+                                    st.rerun()
+
 
         st.divider()
 
@@ -447,6 +507,7 @@ elif st.session_state.current_step == 3:
 
                 st.rerun()
 
+        
         # Watchlist
         if st.session_state.watchlist:
             with st.expander(
@@ -457,7 +518,38 @@ elif st.session_state.current_step == 3:
                     "movieId"
                 )["title"].to_dict()
 
-                for mid in st.session_state.watchlist:
-                    st.write(title_map.get(
-                        mid, str(mid)
-                    ))
+                # Display movies with remove buttons
+                for mid in list(st.session_state.watchlist):
+                    title = title_map.get(mid, str(mid))
+
+                    title_col, remove_col = st.columns([4, 1])
+
+                    with title_col:
+                        st.write(title)
+
+                    with remove_col:
+                        if st.button(
+                            "Remove",
+                            key=f"remove_watchlist_{mid}"
+                        ):
+                            st.session_state.watchlist.remove(mid)
+                            st.session_state.feedback.pop(mid, None)
+                            st.rerun()
+
+                # Export watchlist as CSV
+                watchlist_df = pd.DataFrame([
+                    {
+                        "movieId": mid,
+                        "title": title_map.get(mid, str(mid))
+                    }
+                    for mid in st.session_state.watchlist
+                ])
+
+                st.download_button(
+                    label="📥 Download Watchlist (CSV)",
+                    data=watchlist_df.to_csv(index=False),
+                    file_name="cinematch_watchlist.csv",
+                    mime="text/csv",
+                    use_container_width=True
+                )
+
