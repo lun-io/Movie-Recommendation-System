@@ -1,5 +1,7 @@
+from __future__ import annotations
 
-from pathlib import Path
+import re
+from typing import Any
 
 import pandas as pd
 import streamlit as st
@@ -7,549 +9,632 @@ import streamlit as st
 from hybrid import recommend_hybrid
 from posters import get_poster_url
 
+
+# -----------------------------------------------------------------------------
+# Page configuration and visual theme
+# -----------------------------------------------------------------------------
 st.set_page_config(
-    page_title="Movie Recommender",
+    page_title="Cinematch | Discover your next favorite",
     page_icon="🎬",
     layout="wide",
-    initial_sidebar_state="collapsed"
+    initial_sidebar_state="collapsed",
+)
+
+st.markdown(
+    """
+    <style>
+    @import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@600;700&display=swap');
+
+    :root {
+        --cinema-bg: #0b1120;
+        --cinema-panel: #111b2e;
+        --cinema-panel-2: #17243a;
+        --cinema-border: rgba(148, 163, 184, .20);
+        --cinema-text: #f3f6fb;
+        --cinema-muted: #a8b4c7;
+        --cinema-blue: #79b8f2;
+        --cinema-blue-dark: #245b91;
+    }
+
+    .stApp {
+        background:
+            radial-gradient(circle at 12% 0%, rgba(36, 91, 145, .20), transparent 30%),
+            radial-gradient(circle at 90% 12%, rgba(89, 75, 145, .12), transparent 28%),
+            var(--cinema-bg);
+        color: var(--cinema-text);
+        font-family: 'DM Sans', sans-serif;
+    }
+
+    [data-testid="stHeader"] { background: transparent; }
+    [data-testid="stToolbar"] { right: 1rem; }
+    .block-container { max-width: 1180px; padding-top: 2.2rem; padding-bottom: 3rem; }
+
+    h1, h2, h3, p, label, [data-testid="stMarkdownContainer"] {
+        font-family: 'DM Sans', sans-serif;
+    }
+    h1, h2, h3 { color: var(--cinema-text); letter-spacing: -.025em; }
+    h1 { font-weight: 700; }
+    h2, h3 { font-weight: 600; }
+    [data-testid="stCaptionContainer"] { color: var(--cinema-muted); }
+    /* Scoped selectors prevent Streamlit's Markdown paragraph styles
+       from overriding the header's typography. */
+    .stApp [data-testid="stMarkdownContainer"] p.brand-wordmark {
+        font-family: 'DM Sans', sans-serif !important;
+        font-size: clamp(2.35rem, 3.5vw, 3rem) !important;
+        font-weight: 700 !important;
+        letter-spacing: -0.035em;
+        color: #f7f9fc;
+        line-height: 1.15;
+        margin: 0 !important;
+    }
+    .brand-wordmark span { color: var(--cinema-blue); }
+    .stApp [data-testid="stMarkdownContainer"] p.brand-tagline {
+        font-family: 'DM Sans', sans-serif !important;
+        color: var(--cinema-muted);
+        font-size: 1rem !important;
+        line-height: 1.4;
+        margin: .35rem 0 0 !important;
+    }
+    .eyebrow {
+        color: var(--cinema-blue);
+        text-transform: uppercase;
+        font-size: .70rem;
+        font-weight: 700;
+        letter-spacing: .14em;
+        margin-bottom: .35rem;
+    }
+    .hero-title {
+        font-family: 'DM Sans', sans-serif;
+        font-size: clamp(1.7rem, 3vw, 2.3rem);
+        font-weight: 700;
+        line-height: 1.2;
+        letter-spacing: -.025em;
+        color: #f7f9fc;
+        margin: .25rem 0 .5rem 0;
+    }
+
+    .hero-copy { color: var(--cinema-muted); font-size: 1rem; max-width: 700px; }
+
+    [data-testid="stVerticalBlockBorderWrapper"] {
+        background: rgba(17, 27, 46, .78);
+        border: 1px solid var(--cinema-border);
+        border-radius: 16px;
+    }
+    [data-testid="stVerticalBlockBorderWrapper"] > div { border-radius: 16px; }
+
+    .stButton > button {
+        border-radius: 10px;
+        border: 1px solid rgba(148, 163, 184, .27);
+        min-height: 2.65rem;
+        font-weight: 600;
+        transition: all .15s ease;
+    }
+    .stButton > button[kind="primary"] {
+        background: linear-gradient(135deg, #347dbb, #245b91);
+        border: 1px solid #4b91ca;
+        color: white;
+    }
+    .stButton > button:hover { border-color: var(--cinema-blue); color: white; }
+    .stButton > button:disabled { opacity: .38; }
+
+    [data-testid="stTextInput"] input,
+    [data-testid="stMultiSelect"] [role="combobox"] {
+        background: #101a2c;
+        border-color: var(--cinema-border);
+    }
+    [data-testid="stCheckbox"] label { color: #e8edf5; }
+    [data-testid="stPills"] button { border-radius: 999px !important; }
+
+    .step-caption {
+        color: var(--cinema-muted);
+        font-size: .76rem;
+        text-align: center;
+        margin-top: -.35rem;
+    }
+    .step-active [data-testid="stButton"] button {
+        background: #245b91;
+        border-color: #79b8f2;
+        color: white;
+    }
+    .metric-chip {
+        display: inline-block;
+        padding: .32rem .7rem;
+        border-radius: 999px;
+        background: rgba(121, 184, 242, .12);
+        border: 1px solid rgba(121, 184, 242, .25);
+        color: #c5e1fb;
+        font-size: .78rem;
+        font-weight: 600;
+    }
+    .movie-title { font-weight: 700; color: #f3f6fb; font-size: 1rem; line-height: 1.3; }
+    .movie-meta { color: var(--cinema-muted); font-size: .78rem; line-height: 1.4; }
+    .empty-poster {
+        aspect-ratio: 2 / 3;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        flex-direction: column;
+        gap: .5rem;
+        border-radius: 10px;
+        background: linear-gradient(145deg, #1c2b42, #101827);
+        border: 1px solid var(--cinema-border);
+        color: #91a2b9;
+        text-align: center;
+        padding: .5rem;
+        font-size: .8rem;
+    }
+    div[data-testid="stImage"] img { border-radius: 10px; }
+    hr { border-color: var(--cinema-border); }
+
+    @media (max-width: 700px) {
+        .block-container { padding-left: 1rem; padding-right: 1rem; }
+        .stApp [data-testid="stMarkdownContainer"] p.brand-wordmark {
+            font-size: 2.2rem !important;
+        }
+    }
+    </style>
+    """,
+    unsafe_allow_html=True,
 )
 
 
-
-@st.cache_data
-def load_movies():
-    return pd.read_csv("data/deploy/movie_catalog.csv")
-
-@st.cache_data
-def load_popularity():
-    return movies.set_index("movieId")["rating_count"]
-
-
-movies = load_movies()
-popularity = load_popularity()
-
-# Initialize persistent state
-defaults = {
-    "current_step": 1,
-    "saved_genres": [],
-    "favorite_ids": [],
-    "movie_show_count": 12,
-    "recommendations": None,
-    "feedback": {},
-    "watchlist": [],
-    "hidden_movies": set(),
-    "selected_likes": []
-}
-
-for key, value in defaults.items():
-    if key not in st.session_state:
-        st.session_state[key] = value
+# -----------------------------------------------------------------------------
+# Data loading
+# -----------------------------------------------------------------------------
+@st.cache_data(show_spinner=False)
+def load_movies() -> pd.DataFrame:
+    catalog = pd.read_csv("data/deploy/movie_catalog.csv")
+    required = {"movieId", "title", "genres", "rating_count"}
+    missing = required - set(catalog.columns)
+    if missing:
+        raise ValueError(f"Movie catalog is missing required columns: {sorted(missing)}")
+    catalog["movieId"] = pd.to_numeric(catalog["movieId"], errors="coerce")
+    catalog = catalog.dropna(subset=["movieId"]).copy()
+    catalog["movieId"] = catalog["movieId"].astype(int)
+    catalog["genres"] = catalog["genres"].fillna("")
+    catalog["title"] = catalog["title"].fillna("Unknown title")
+    catalog["rating_count"] = pd.to_numeric(catalog["rating_count"], errors="coerce").fillna(0)
+    return catalog
 
 
-# Track the furthest step the user has unlocked
-if "max_unlocked_step" not in st.session_state:
-    st.session_state.max_unlocked_step = st.session_state.current_step
+try:
+    movies = load_movies()
+except Exception as exc:
+    st.error("Cinematch couldn't load its movie catalog.")
+    st.exception(exc)
+    st.stop()
+
+movie_ids = set(movies["movieId"].astype(int))
+title_map = movies.set_index("movieId")["title"].to_dict()
 
 
+def get_year(title: str) -> str:
+    match = re.search(r"\((\d{4})\)\s*$", str(title))
+    return match.group(1) if match else ""
 
-def go_to_step(step):
+
+def clean_title(title: str) -> str:
+    return re.sub(r"\s*\(\d{4}\)\s*$", "", str(title)).strip()
+
+
+def render_poster(movie_id: int, title: str, width: int = 220) -> None:
+    poster_url = get_poster_url(int(movie_id))
+    if poster_url:
+        st.image(poster_url, use_container_width=True)
+    else:
+        st.markdown(
+            f'<div class="empty-poster"><span style="font-size:1.7rem">🎬</span>'
+            f'<span>{clean_title(title)}</span></div>',
+            unsafe_allow_html=True,
+        )
+
+
+def genres_for_movie(value: Any) -> str:
+    return " · ".join(g for g in str(value or "").split("|") if g and g != "(no genres listed)")
+
+
+# -----------------------------------------------------------------------------
+# Session state and callbacks
+# -----------------------------------------------------------------------------
+def initialize_state() -> None:
+    defaults = {
+        "current_step": 1,
+        "saved_genres": [],
+        "favorite_ids": [],
+        "favorite_search": [],
+        "movie_show_count": 12,
+        "recommendations": None,
+        "feedback": {},
+        "watchlist": [],
+        "selected_likes": [],
+        "recommendation_round": 0,
+        "seen_recommendation_ids": [],
+        "last_refine_message": "",
+    }
+    for key, value in defaults.items():
+        if key not in st.session_state:
+            st.session_state[key] = value.copy() if isinstance(value, (list, dict, set)) else value
+
+
+initialize_state()
+
+
+def go_to_step(step: int) -> None:
     st.session_state.current_step = step
-    st.session_state.max_unlocked_step = max(
-        st.session_state.max_unlocked_step,
-        step
+
+
+def sync_search_to_favorites() -> None:
+    selected = [int(mid) for mid in st.session_state.get("favorite_search", [])]
+    st.session_state.favorite_ids = list(dict.fromkeys(selected))
+
+
+def toggle_favorite(movie_id: int) -> None:
+    selected = list(st.session_state.favorite_ids)
+    if movie_id in selected:
+        selected.remove(movie_id)
+    else:
+        selected.append(movie_id)
+    st.session_state.favorite_ids = selected
+    st.session_state.favorite_search = selected
+
+
+def remove_from_watchlist(movie_id: int, widget_key: str | None = None) -> None:
+    st.session_state.watchlist = [mid for mid in st.session_state.watchlist if mid != movie_id]
+    if st.session_state.feedback.get(movie_id) == "Want to Watch":
+        st.session_state.feedback.pop(movie_id, None)
+    if widget_key and widget_key in st.session_state:
+        st.session_state[widget_key] = None
+
+
+def start_recommendations() -> None:
+    selected = [int(mid) for mid in st.session_state.favorite_ids if int(mid) in movie_ids]
+    if not selected:
+        st.session_state.last_refine_message = "Select at least one movie you enjoy to get started."
+        return
+
+    with st.spinner("Finding movies that match your taste..."):
+        results = recommend_hybrid(liked_movies=selected, top_n=10)
+
+    st.session_state.selected_likes = selected
+    st.session_state.feedback = {}
+    st.session_state.watchlist = []
+    st.session_state.seen_recommendation_ids = []
+    st.session_state.recommendation_round = 0
+    st.session_state.recommendations = results
+    st.session_state.last_refine_message = ""
+    st.session_state.current_step = 3
+
+
+def refine_recommendations() -> None:
+    current = st.session_state.recommendations
+    if current is None or current.empty:
+        st.session_state.last_refine_message = "There are no recommendations to refine yet."
+        return
+
+    pill_to_status = {
+        "👍 Like": "Like",
+        "👎 Dislike": "Dislike",
+        "🙈 Not Seen": "Not Seen",
+        "📌 Watchlist": "Want to Watch",
+    }
+
+    current_ids = [int(mid) for mid in current["movieId"].tolist()]
+    for mid in current_ids:
+        widget_key = f"feedback_{st.session_state.recommendation_round}_{mid}"
+        choice = st.session_state.get(widget_key)
+        if choice in pill_to_status:
+            status = pill_to_status[choice]
+            st.session_state.feedback[mid] = status
+            if status == "Want to Watch":
+                if mid not in st.session_state.watchlist:
+                    st.session_state.watchlist.append(mid)
+            else:
+                st.session_state.watchlist = [item for item in st.session_state.watchlist if item != mid]
+
+    # Remember the current batch so the same titles do not immediately reappear.
+    # Not Seen is neutral: it is not added to positive or negative preferences.
+    seen = set(st.session_state.seen_recommendation_ids)
+    seen.update(current_ids)
+    st.session_state.seen_recommendation_ids = sorted(seen)
+
+    likes = [mid for mid, status in st.session_state.feedback.items() if status == "Like"]
+    dislikes = [mid for mid, status in st.session_state.feedback.items() if status == "Dislike"]
+    positive_seeds = list(dict.fromkeys(st.session_state.selected_likes + likes))
+    positive_seeds = [mid for mid in positive_seeds if mid not in set(dislikes)]
+
+    excluded = set(st.session_state.selected_likes)
+    excluded.update(st.session_state.seen_recommendation_ids)
+    excluded.update(st.session_state.watchlist)
+
+    with st.spinner("Refreshing your recommendations..."):
+        results = recommend_hybrid(
+            liked_movies=positive_seeds,
+            disliked_movies=dislikes,
+            exclude_movies=list(excluded),
+            top_n=10,
+        )
+
+    st.session_state.recommendations = results
+    st.session_state.recommendation_round += 1
+    st.session_state.last_refine_message = "Your recommendations have been refreshed."
+
+
+# -----------------------------------------------------------------------------
+# Shared header and step navigation
+# -----------------------------------------------------------------------------
+header_left, header_right = st.columns([3, 1])
+with header_left:
+    st.markdown(
+        '<p class="brand-wordmark" style="font-size:3rem !important;font-weight:700 !important;">🎬 Movie Recommender</p>',
+        unsafe_allow_html=True,
     )
-    st.rerun()
+    st.markdown('<p class="brand-tagline">Discover your next favorite movie.</p>', unsafe_allow_html=True)
+with header_right:
+    st.markdown("<div style='height:.4rem'></div>", unsafe_allow_html=True)
+    st.markdown('<div style="text-align:right"><span class="metric-chip">MOVIE DISCOVERY, PERSONALIZED</span></div>', unsafe_allow_html=True)
 
-
-
-# Header
-st.title("🎬 Movie Recommender")
-st.caption("Discover your next favorite movie.")
-
-
-# Progress navigation
-step_labels = ["01 Genres", "02 Movies", "03 For You"]
-step_columns = st.columns(3, gap="small")
-
-for i, label in enumerate(step_labels, start=1):
-    with step_columns[i - 1]:
-        is_current = (
-            i == st.session_state.current_step
-        )
-
-        is_unlocked = (
-            i <= st.session_state.max_unlocked_step
-        )
-
+st.write("")
+step_labels = ["01  Genres", "02  Movies", "03  For You"]
+step_help = ["Choose what you enjoy", "Pick movies you love", "Explore your matches"]
+nav_cols = st.columns(3, gap="small")
+for index, (label, help_text) in enumerate(zip(step_labels, step_help), start=1):
+    allowed = (
+        index == 1
+        or (index == 2 and bool(st.session_state.saved_genres))
+        or (index == 3 and st.session_state.recommendations is not None)
+    )
+    with nav_cols[index - 1]:
         if st.button(
             label,
-            type="primary" if is_current else "secondary",
-            disabled=not is_unlocked or is_current,
+            key=f"step_nav_{index}",
+            type="primary" if st.session_state.current_step == index else "secondary",
+            disabled=not allowed,
             use_container_width=True,
-            key=f"step_indicator_{i}"
         ):
-            go_to_step(i)
-
-
+            go_to_step(index)
+            st.rerun()
+        st.markdown(f'<div class="step-caption">{help_text}</div>', unsafe_allow_html=True)
 
 st.divider()
 
 
-# =========================================
-# STEP 1: GENRE SELECTION
-# =========================================
-
+# -----------------------------------------------------------------------------
+# STEP 1 — Genre selection
+# -----------------------------------------------------------------------------
 if st.session_state.current_step == 1:
-
-    st.header("What genres do you enjoy?")
-    st.caption("Select one or more genres.")
+    st.markdown('<div class="eyebrow">Step 1 of 3 · Your taste</div>', unsafe_allow_html=True)
+    st.markdown('<div class="hero-title">What do you feel like watching?</div>', unsafe_allow_html=True)
+    st.markdown('<div class="hero-copy">Start with the genres you gravitate toward. Choose as many as you like.</div>', unsafe_allow_html=True)
+    st.write("")
 
     all_genres = sorted({
         genre
         for value in movies["genres"].fillna("")
-        for genre in value.split("|")
+        for genre in str(value).split("|")
         if genre and genre != "(no genres listed)"
     })
 
-    genre_columns = st.columns(4, gap="small")
-
-    selected_genres = []
-
-    for i, genre in enumerate(all_genres):
+    selected_genres: list[str] = []
+    genre_cols = st.columns(4, gap="medium")
+    for index, genre in enumerate(all_genres):
         key = f"genre_{genre}"
-
-        # Restore selections when returning to Step 1
         if key not in st.session_state:
-            st.session_state[key] = (
-                genre in st.session_state.saved_genres
-            )
-
-        with genre_columns[i % 4]:
+            st.session_state[key] = genre in st.session_state.saved_genres
+        with genre_cols[index % 4]:
             if st.checkbox(genre, key=key):
                 selected_genres.append(genre)
 
     st.session_state.saved_genres = selected_genres
-
-    st.divider()
-
-    if st.button(
-        "Continue to Movies →",
-        type="primary"
-    ):
+    st.write("")
+    st.markdown(f'<span class="metric-chip">{len(selected_genres)} genres selected</span>', unsafe_allow_html=True)
+    st.write("")
+    if st.button("Continue to movie selection  →", type="primary", use_container_width=True):
         if selected_genres:
-            go_to_step(2)
+            st.session_state.current_step = 2
+            st.rerun()
         else:
-            st.warning("Please select at least one genre.")
+            st.warning("Choose at least one genre to continue.")
 
 
-# =========================================
-# STEP 2: FAVORITE MOVIE SELECTION
-# =========================================
-
+# -----------------------------------------------------------------------------
+# STEP 2 — Favorite movie selection
+# -----------------------------------------------------------------------------
 elif st.session_state.current_step == 2:
+    st.markdown('<div class="eyebrow">Step 2 of 3 · Your favorites</div>', unsafe_allow_html=True)
+    st.markdown('<div class="hero-title">Which movies have you enjoyed?</div>', unsafe_allow_html=True)
+    st.markdown('<div class="hero-copy">Select movies you like to get personalized recommendations.</div>', unsafe_allow_html=True)
+    st.write("")
 
-    st.header("Which movies have you enjoyed?")
-    st.caption(
-        "Choose movies you have watched and liked. "
-        "No ratings needed."
+    # Keep the search control and browse buttons synchronized through callbacks.
+    if "favorite_search" not in st.session_state:
+        st.session_state.favorite_search = list(st.session_state.favorite_ids)
+    st.multiselect(
+        "Search movies by title",
+        options=sorted(movie_ids),
+        key="favorite_search",
+        format_func=lambda mid: title_map.get(int(mid), str(mid)),
+        placeholder="Start typing a title — e.g. The Matrix or Toy Story",
+        help="Selected titles are treated as movies you have watched and enjoyed.",
+        on_change=sync_search_to_favorites,
     )
+
+    selected_count = len(st.session_state.favorite_ids)
+    st.markdown(f'<span class="metric-chip">{selected_count} favorite movie(s) selected</span>', unsafe_allow_html=True)
+    st.write("")
 
     selected_genres = set(st.session_state.saved_genres)
-
-    filtered_movies = movies[
-        movies["genres"].apply(
-            lambda value: bool(
-                set(value.split("|")) & selected_genres
-            )
-        )
+    browse = movies[
+        movies["genres"].apply(lambda value: bool(set(str(value).split("|")) & selected_genres))
     ].copy()
+    browse = browse.sort_values("rating_count", ascending=False)
+    show_count = min(st.session_state.movie_show_count, len(browse))
+    st.markdown("#### Popular picks in your genres")
+    st.caption(f"Showing {show_count} of {len(browse)} titles, ordered by number of ratings.")
 
-    filtered_movies["popularity"] = (
-        filtered_movies["movieId"]
-        .map(popularity)
-        .fillna(0)
-    )
-
-    filtered_movies = filtered_movies.sort_values(
-        "popularity",
-        ascending=False
-    )
-
-    
-    # Search movies by title within selected genres
-    search_query = st.text_input(
-        "Search movies by title",
-        placeholder="e.g. Matrix",
-        key="movie_search_query"
-    )
-
-    if search_query.strip():
-        filtered_movies = filtered_movies[
-            filtered_movies["title"].str.contains(
-                search_query.strip(),
-                case=False,
-                regex=False,
-                na=False
-            )
-        ]
-    
-    st.caption(
-        f"{len(filtered_movies)} movies available."
-    )
-
-    visible_movies = filtered_movies.head(
-        st.session_state.movie_show_count
-    )
-
-    columns = st.columns(2, gap="small")
-
-    visible_ids = set()
-    chosen_visible = []
-
-    for i, (_, movie) in enumerate(
-        visible_movies.iterrows()
-    ):
+    visible = browse.head(show_count)
+    card_cols = st.columns(3, gap="medium")
+    for index, (_, movie) in enumerate(visible.iterrows()):
         mid = int(movie["movieId"])
-        visible_ids.add(mid)
-
-        key = f"favorite_{mid}"
-
-        if key not in st.session_state:
-            st.session_state[key] = (
-                mid in st.session_state.favorite_ids
-            )
-
-        with columns[i % 2]:
+        title = str(movie["title"])
+        is_selected = mid in st.session_state.favorite_ids
+        with card_cols[index % 3]:
             with st.container(border=True):
-
-                poster_col, info_col = st.columns(
-                    [1, 3],
-                    gap="small"
+                render_poster(mid, title)
+                st.markdown(f'<div class="movie-title">{clean_title(title)}</div>', unsafe_allow_html=True)
+                year = get_year(title)
+                genre_text = genres_for_movie(movie["genres"])
+                st.markdown(
+                    f'<div class="movie-meta">{year + " · " if year else ""}{genre_text}</div>',
+                    unsafe_allow_html=True,
+                )
+                st.write("")
+                st.button(
+                    "✓ Added to favorites" if is_selected else "+ Add to favorites",
+                    key=f"toggle_favorite_{mid}",
+                    type="primary" if is_selected else "secondary",
+                    use_container_width=True,
+                    on_click=toggle_favorite,
+                    args=(mid,),
                 )
 
-                with poster_col:
-                    poster = get_poster_url(mid)
-
-                    if poster:
-                        st.image(
-                            poster,
-                            use_container_width=True
-                        )
-                    else:
-                        st.caption("🎬 No poster")
-
-                with info_col:
-                    st.markdown(f"**{movie['title']}**")
-                    st.caption(
-                        movie["genres"].replace("|", " · ")
-                    )
-
-                    if st.checkbox(
-                        "I like this movie",
-                        key=key
-                    ):
-                        chosen_visible.append(mid)
-
-    # Preserve selected movies not currently visible
-    previously_selected = [
-        mid
-        for mid in st.session_state.favorite_ids
-        if mid not in visible_ids
-    ]
-
-    st.session_state.favorite_ids = list(
-        dict.fromkeys(
-            previously_selected + chosen_visible
-        )
-    )
-
-    st.write(
-        f"**{len(st.session_state.favorite_ids)} "
-        "movie(s) selected**"
-    )
-
-    if (
-        st.session_state.movie_show_count
-        < len(filtered_movies)
-    ):
-        if st.button("Show More Movies"):
+    if show_count < len(browse):
+        if st.button("Show more movies", use_container_width=True):
             st.session_state.movie_show_count += 12
             st.rerun()
 
     st.divider()
-
     back_col, next_col = st.columns(2)
-
     with back_col:
-        if st.button("← Back to Genres"):
-            go_to_step(1)
-
+        if st.button("← Back to genres", use_container_width=True):
+            st.session_state.current_step = 1
+            st.rerun()
     with next_col:
-        if st.button(
-            "Get Recommendations →",
-            type="primary"
-        ):
+        if st.button("Get my recommendations  →", type="primary", use_container_width=True):
             if not st.session_state.favorite_ids:
-                st.warning(
-                    "Please select at least one movie."
-                )
+                st.warning("Add at least one favorite movie first.")
             else:
-                # Start a new recommendation session
-                st.session_state.selected_likes = list(
-                    st.session_state.favorite_ids
-                )
-                st.session_state.feedback = {}
-                st.session_state.watchlist = []
-                st.session_state.hidden_movies = set()
-
-                st.session_state.recommendations = (
-                    recommend_hybrid(
-                        liked_movies=(
-                            st.session_state.selected_likes
-                        ),
-                        top_n=10
-                    )
-                )
-
-                go_to_step(3)
-
-
-# =========================================
-# STEP 3: PERSONALIZED RECOMMENDATIONS
-# =========================================
-
-elif st.session_state.current_step == 3:
-
-    st.header("Recommended For You")
-    st.caption(
-        "Rate your recommendations and refine "
-        "your results."
-    )
-
-    recommendations = st.session_state.recommendations
-
-    if recommendations is None or recommendations.empty:
-        st.info("No recommendations available.")
-        if st.button("← Back to Movies"):
-            go_to_step(2)
-
-    else:
-
-        feedback_options = [
-            "No feedback",
-            "Like",
-            "Dislike",
-            "Not Seen",
-            "Want to Watch"
-        ]
-
-        columns = st.columns(2, gap="small")
-
-        for rank, (_, movie) in enumerate(
-            recommendations.iterrows(),
-            start=1
-        ):
-            mid = int(movie["movieId"])
-            key = f"feedback_{mid}"
-
-            previous = st.session_state.feedback.get(
-                mid, "No feedback"
-            )
-
-            if key not in st.session_state:
-                st.session_state[key] = previous
-
-            with columns[(rank - 1) % 2]:
-                with st.container(border=True):
-
-                    poster_col, info_col = st.columns(
-                        [1, 3],
-                        gap="small"
-                    )
-
-                    with poster_col:
-                        poster = get_poster_url(mid)
-
-                        if poster:
-                            st.image(
-                                poster,
-                                use_container_width=True
-                            )
-                        else:
-                            st.caption("🎬 No poster")
-
-                    with info_col:
-                        st.markdown(
-                            f"**{rank}. {movie['title']}**"
-                        )
-
-                        st.caption(
-                            movie["genres"].replace(
-                                "|", " · "
-                            )
-                        )
-
-                        st.caption(
-                            f"Match Score: "
-                            f"{movie['hybrid_score']:.3f}"
-                        )
-
-
-                        # One-click movie feedback buttons
-                        feedback_buttons = [
-                            ("👍 Like", "Like"),
-                            ("👎 Dislike", "Dislike"),
-                            ("📌 Watchlist", "Want to Watch"),
-                            ("🙈 Not Seen", "Not Seen"),
-                        ]
-
-                        button_cols = st.columns(2, gap="small")
-
-                        for i, (label, choice) in enumerate(feedback_buttons):
-                            with button_cols[i % 2]:
-                                is_selected = (
-                                    st.session_state[key] == choice
-                                )
-
-                                if st.button(
-                                    label,
-                                    key=f"reaction_{mid}_{i}",
-                                    type="primary" if is_selected else "secondary",
-                                    use_container_width=True
-                                ):
-                                    if is_selected:
-                                        st.session_state[key] = "No feedback"
-                                    else:
-                                        st.session_state[key] = choice
-
-                                    st.rerun()
-
-
-        st.divider()
-
-        back_col, refine_col = st.columns(2)
-
-        with back_col:
-            if st.button("← Back to Movies"):
-                go_to_step(2)
-
-        with refine_col:
-            if st.button(
-                "Refine Recommendations",
-                type="primary"
-            ):
-
-                # Save current round's feedback
-                for mid in recommendations["movieId"]:
-                    mid = int(mid)
-                    choice = st.session_state[
-                        f"feedback_{mid}"
-                    ]
-
-                    if choice == "No feedback":
-                        st.session_state.feedback.pop(
-                            mid, None
-                        )
-                    else:
-                        st.session_state.feedback[mid] = (
-                            choice
-                        )
-
-                # Build cumulative preferences
-                likes = [
-                    mid
-                    for mid, choice
-                    in st.session_state.feedback.items()
-                    if choice == "Like"
-                ]
-
-                dislikes = [
-                    mid
-                    for mid, choice
-                    in st.session_state.feedback.items()
-                    if choice == "Dislike"
-                ]
-
-                st.session_state.watchlist = [
-                    mid
-                    for mid, choice
-                    in st.session_state.feedback.items()
-                    if choice == "Want to Watch"
-                ]
-
-                st.session_state.hidden_movies.update(
-                    mid
-                    for mid, choice
-                    in st.session_state.feedback.items()
-                    if choice == "Not Seen"
-                )
-
-                all_likes = list(
-                    set(
-                        st.session_state.selected_likes
-                        + likes
-                    ) - set(dislikes)
-                )
-
-                excluded = (
-                    list(st.session_state.hidden_movies)
-                    + st.session_state.watchlist
-                )
-
-                st.session_state.recommendations = (
-                    recommend_hybrid(
-                        liked_movies=all_likes,
-                        disliked_movies=dislikes,
-                        exclude_movies=excluded,
-                        top_n=10
-                    )
-                )
-
+                start_recommendations()
                 st.rerun()
 
-        
-        # Watchlist
-        if st.session_state.watchlist:
-            with st.expander(
-                f"📌 Watchlist "
-                f"({len(st.session_state.watchlist)})"
-            ):
-                title_map = movies.set_index(
-                    "movieId"
-                )["title"].to_dict()
 
-                # Display movies with remove buttons
-                for mid in list(st.session_state.watchlist):
-                    title = title_map.get(mid, str(mid))
+# -----------------------------------------------------------------------------
+# STEP 3 — Recommendations and iterative feedback
+# -----------------------------------------------------------------------------
+elif st.session_state.current_step == 3:
+    st.markdown('<div class="eyebrow">Step 3 of 3 · Made for you</div>', unsafe_allow_html=True)
+    st.markdown('<div class="hero-title">Recommended For You</div>', unsafe_allow_html=True)
+    st.markdown('<div class="hero-copy">Recommendations based on your favorite movies.</div>', unsafe_allow_html=True)
+    st.write("")
 
-                    title_col, remove_col = st.columns([4, 1])
+    recommendations = st.session_state.recommendations
+    if st.session_state.last_refine_message:
+        st.success(st.session_state.last_refine_message)
+        st.session_state.last_refine_message = ""
 
-                    with title_col:
-                        st.write(title)
+    if recommendations is None or recommendations.empty:
+        st.info("We couldn't find more recommendations from this set of preferences. Try adding different favorite movies.")
+        if st.button("← Back to movie selection", type="primary"):
+            st.session_state.current_step = 2
+            st.rerun()
+    else:
+        pill_options = ["👍 Like", "👎 Dislike", "🙈 Not Seen", "📌 Watchlist"]
+        st.markdown("#### Your Recommendations")
+        st.caption("Like, dislike, or save movies to refine your recommendations.")
 
-                    with remove_col:
-                        if st.button(
-                            "Remove",
-                            key=f"remove_watchlist_{mid}"
-                        ):
-                            st.session_state.watchlist.remove(mid)
-                            st.session_state.feedback.pop(mid, None)
-                            st.rerun()
+        round_number = int(st.session_state.recommendation_round)
+        rec_cols = st.columns(2, gap="medium")
+        for rank, (_, movie) in enumerate(recommendations.iterrows(), start=1):
+            mid = int(movie["movieId"])
+            title = str(movie["title"])
+            widget_key = f"feedback_{round_number}_{mid}"
+            previous_status = st.session_state.feedback.get(mid)
+            status_to_pill = {
+                "Like": "👍 Like",
+                "Dislike": "👎 Dislike",
+                "Not Seen": "🙈 Not Seen",
+                "Want to Watch": "📌 Watchlist",
+            }
+            if widget_key not in st.session_state:
+                st.session_state[widget_key] = status_to_pill.get(previous_status)
 
-                # Export watchlist as CSV
-                watchlist_df = pd.DataFrame([
-                    {
-                        "movieId": mid,
-                        "title": title_map.get(mid, str(mid))
-                    }
-                    for mid in st.session_state.watchlist
-                ])
+            with rec_cols[(rank - 1) % 2]:
+                with st.container(border=True):
+                    poster_col, detail_col = st.columns([1, 2.15], gap="medium")
+                    with poster_col:
+                        render_poster(mid, title)
+                    with detail_col:
+                        year = get_year(title)
+                        st.markdown(f'<div class="movie-title">{rank}. {clean_title(title)}</div>', unsafe_allow_html=True)
+                        st.markdown(
+                            f'<div class="movie-meta">{year + " · " if year else ""}{genres_for_movie(movie.get("genres", ""))}</div>',
+                            unsafe_allow_html=True,
+                        )
+                        score = float(movie.get("hybrid_score", 0.0))
+                        st.write("")
+                        st.caption(f"Similarity score: {score:.3f}")
+                    
+                    # Feedback buttons below the movie details
+                    st.pills(
+                        "Your feedback",
+                        options=pill_options,
+                        selection_mode="single",
+                        key=widget_key,
+                        label_visibility="collapsed",
+                    )
+    
 
-                st.download_button(
-                    label="📥 Download Watchlist (CSV)",
-                    data=watchlist_df.to_csv(index=False),
-                    file_name="cinematch_watchlist.csv",
-                    mime="text/csv",
-                    use_container_width=True
-                )
+        st.divider()
+        left_action, right_action = st.columns([1, 1.5])
+        with left_action:
+            if st.button("← Change my movie picks", use_container_width=True):
+                st.session_state.current_step = 2
+                st.rerun()
+        with right_action:
+            if st.button("Refine my recommendations  ↻", type="primary", use_container_width=True):
+                refine_recommendations()
+                st.rerun()
 
+    # Watchlist remains available even when the current recommendation batch is empty.
+    if st.session_state.watchlist:
+        st.write("")
+        with st.expander(f"📌 Your watchlist · {len(st.session_state.watchlist)} movie(s)", expanded=True):
+            watchlist_rows = movies[movies["movieId"].isin(st.session_state.watchlist)]
+            for _, item in watchlist_rows.iterrows():
+                mid = int(item["movieId"])
+                title = str(item["title"])
+                wl_cols = st.columns([1, 4, 1.2])
+                with wl_cols[0]:
+                    render_poster(mid, title)
+                with wl_cols[1]:
+                    st.markdown(f"**{clean_title(title)}**")
+                    st.caption(genres_for_movie(item["genres"]))
+                with wl_cols[2]:
+                    active_key = f"feedback_{st.session_state.recommendation_round}_{mid}"
+                    st.button(
+                        "Remove",
+                        key=f"remove_watchlist_{mid}",
+                        on_click=remove_from_watchlist,
+                        args=(mid, active_key),
+                        use_container_width=True,
+                    )
+
+            watchlist_df = watchlist_rows[["movieId", "title", "genres"]].copy()
+            st.download_button(
+                "⬇ Download watchlist as CSV",
+                data=watchlist_df.to_csv(index=False).encode("utf-8"),
+                file_name="cinematch_watchlist.csv",
+                mime="text/csv",
+            )
+
+
+# -----------------------------------------------------------------------------
+# Footer
+# -----------------------------------------------------------------------------
+st.write("")
+st.divider()
+st.markdown(
+    '<div style="text-align:center;color:#8392a8;font-size:.76rem">'
+    'CINEMATCH · Personalized movie discovery · Powered by a hybrid recommendation model'
+    '</div>',
+    unsafe_allow_html=True,
+)
