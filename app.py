@@ -569,10 +569,10 @@ elif st.session_state.current_step == 3:
                             f'<div class="movie-meta">{year + " · " if year else ""}{genres_for_movie(movie.get("genres", ""))}</div>',
                             unsafe_allow_html=True,
                         )
-                        score = float(movie.get("hybrid_score", 0.0))
+                        score = float(movie.get("final_score", 0.0))
                         st.write("")
-                        st.caption(f"Similarity score: {score:.3f}")
-                    
+                        st.caption(f"Recommendation score: {score:.3f}")
+                        
                     # Feedback buttons below the movie details
                     st.pills(
                         "Your feedback",

@@ -1,166 +1,229 @@
 
 from pathlib import Path
+from functools import lru_cache
+
+import numpy as np
 import pandas as pd
+from xgboost import XGBClassifier
 
 MODEL_DIR = Path("models")
+CATALOG_PATH = Path("data/deploy/movie_catalog.csv")
 
-# Hybrid model weights
 KNN_WEIGHT = 0.5
 CONTENT_WEIGHT = 0.5
-
-# Load data
-movies = pd.read_csv("data/deploy/movie_catalog.csv")
-
-knn_sim = pd.read_csv(
-    MODEL_DIR / "knn_similarity.csv",
-    index_col=0
-)
-
-content_sim = pd.read_csv(
-    MODEL_DIR / "content_similarity.csv",
-    index_col=0
-)
-
-# Convert movie IDs to integers
-knn_sim.index = knn_sim.index.astype(int)
-knn_sim.columns = knn_sim.columns.astype(int)
-
-content_sim.index = content_sim.index.astype(int)
-content_sim.columns = content_sim.columns.astype(int)
-
-# Ensure both matrices use the same movie order
-movie_ids = knn_sim.index
-
-content_sim = content_sim.loc[movie_ids, movie_ids]
-knn_sim = knn_sim.loc[movie_ids, movie_ids]
-
-
-
-# Negative feedback strength
 NEGATIVE_WEIGHT = 0.5
+
+FEATURES = [
+    "knn_score",
+    "content_score",
+    "hybrid_score",
+    "log_rating_count",
+    "seed_count",
+]
+
+
+@lru_cache(maxsize=1)
+def load_models():
+    """Load the trained model and neighbor tables once."""
+
+    dtypes = {
+        "movieId": "int32",
+        "neighborId": "int32",
+        "similarity": "float32",
+    }
+
+    knn = pd.read_csv(
+        MODEL_DIR / "knn_neighbors_full.csv",
+        dtype=dtypes,
+    ).set_index("movieId")
+
+    content = pd.read_csv(
+        MODEL_DIR / "content_neighbors_full.csv",
+        dtype=dtypes,
+    ).set_index("movieId")
+
+    movies = pd.read_csv(CATALOG_PATH)
+
+    xgb = XGBClassifier()
+    xgb.load_model(MODEL_DIR / "xgboost_ranker.json")
+
+    return knn, content, movies, xgb
+
+
+def get_scores(neighbors, seed_movies):
+    """Average similarity, treating missing neighbors as zero."""
+
+    if not seed_movies:
+        return pd.Series(dtype="float32")
+
+    available = list(set(seed_movies) & set(neighbors.index))
+
+    if not available:
+        return pd.Series(dtype="float32")
+
+    selected = neighbors.loc[available]
+
+    return (
+        selected.groupby("neighborId")["similarity"].sum()
+        / len(seed_movies)
+    )
 
 
 def recommend_hybrid(
     liked_movies,
     disliked_movies=None,
     exclude_movies=None,
-    top_n=10
+    top_n=10,
 ):
-    """
-    Generate hybrid recommendations using user feedback.
+    """Generate Hybrid candidates and re-rank with XGBoost."""
 
-    liked_movies: watched and liked movie IDs
-    disliked_movies: watched and disliked movie IDs
-    exclude_movies: movie IDs to hide from results
-    top_n: number of recommendations
-    """
+    knn, content, movies, xgb = load_models()
 
-    disliked_movies = disliked_movies or []
-    exclude_movies = exclude_movies or []
+    liked_movies = list(dict.fromkeys(
+        int(mid) for mid in liked_movies
+    ))
+    disliked_movies = list(dict.fromkeys(
+        int(mid) for mid in (disliked_movies or [])
+    ))
+    exclude_movies = list(dict.fromkeys(
+        int(mid) for mid in (exclude_movies or [])
+    ))
 
-    # Keep only movie IDs available in the model
-    valid_ids = set(movie_ids)
-
-    liked_movies = list(set(liked_movies) & valid_ids)
-    disliked_movies = list(set(disliked_movies) & valid_ids)
-
-    # Prevent contradictory feedback
+    disliked_set = set(disliked_movies)
     liked_movies = [
         mid for mid in liked_movies
-        if mid not in disliked_movies
+        if mid not in disliked_set
     ]
 
     if not liked_movies:
         return pd.DataFrame()
 
-    # 1. Combine KNN and Content-Based similarity
-    hybrid_sim = (
-        KNN_WEIGHT * knn_sim
-        + CONTENT_WEIGHT * content_sim
+    # 1. Generate scores from both models
+    knn_scores = get_scores(knn, liked_movies)
+    content_scores = get_scores(content, liked_movies)
+
+    candidate_ids = knn_scores.index.union(
+        content_scores.index
     )
 
-    # 2. Positive preference scores
-    positive_scores = hybrid_sim.loc[liked_movies].mean(axis=0)
+    if len(candidate_ids) == 0:
+        return pd.DataFrame()
 
-    # 3. Negative preference scores
-    if disliked_movies:
-        negative_scores = hybrid_sim.loc[
-            disliked_movies
-        ].mean(axis=0)
-    else:
-        negative_scores = pd.Series(
-            0.0,
-            index=movie_ids
-        )
+    candidates = pd.DataFrame({
+        "movieId": candidate_ids.astype(int),
+        "knn_score": knn_scores.reindex(
+            candidate_ids, fill_value=0
+        ).to_numpy(),
+        "content_score": content_scores.reindex(
+            candidate_ids, fill_value=0
+        ).to_numpy(),
+    })
 
-    # 4. Final personalized scores
-    final_scores = (
-        positive_scores
-        - NEGATIVE_WEIGHT * negative_scores
+    # 2. Calculate original 50/50 Hybrid score
+    candidates["hybrid_score"] = (
+        KNN_WEIGHT * candidates["knn_score"]
+        + CONTENT_WEIGHT * candidates["content_score"]
     )
 
-    # 5. Exclude already watched / hidden movies
+    # 3. Exclude already selected / hidden movies
     excluded = set(
         liked_movies + disliked_movies + exclude_movies
     )
 
-    final_scores = final_scores.drop(
-        list(excluded),
-        errors="ignore"
-    )
+    candidates = candidates[
+        ~candidates["movieId"].isin(excluded)
+    ].copy()
 
-    # 6. Select Top-N movies
-    top_movies = final_scores.nlargest(top_n)
+    if candidates.empty:
+        return pd.DataFrame()
 
-    results = pd.DataFrame({
-        "movieId": top_movies.index,
-        "hybrid_score": top_movies.values
-    })
-
-    results = results.merge(
-        movies[["movieId", "title", "genres"]],
+    # 4. Add movie information and popularity
+    candidates = candidates.merge(
+        movies[
+            ["movieId", "title", "genres", "rating_count"]
+        ],
         on="movieId",
-        how="left"
+        how="inner",
     )
 
-    return results
+    if candidates.empty:
+        return pd.DataFrame()
+
+    candidates["log_rating_count"] = np.log1p(
+        candidates["rating_count"].fillna(0)
+    )
+
+    candidates["seed_count"] = len(liked_movies)
+
+    # 5. Predict preference probability using XGBoost
+    candidates["xgboost_score"] = xgb.predict_proba(
+        candidates[FEATURES]
+    )[:, 1]
+
+    # 6. Apply negative feedback penalty
+    if disliked_movies:
+        knn_negative = get_scores(knn, disliked_movies)
+        content_negative = get_scores(
+            content, disliked_movies
+        )
+
+        negative_scores = (
+            KNN_WEIGHT * knn_negative
+        ).add(
+            CONTENT_WEIGHT * content_negative,
+            fill_value=0,
+        )
+
+        candidates["negative_score"] = (
+            candidates["movieId"]
+            .map(negative_scores)
+            .fillna(0)
+        )
+    else:
+        candidates["negative_score"] = 0.0
+
+    candidates["final_score"] = (
+        candidates["xgboost_score"]
+        - NEGATIVE_WEIGHT * candidates["negative_score"]
+    )
+
+    # 7. Return final Top-N recommendations
+    results = (
+        candidates
+        .sort_values("final_score", ascending=False)
+        .head(top_n)
+        .copy()
+    )
+
+    # Keep hybrid_score for compatibility with app.py.
+    # It remains the original 50/50 similarity score.
+    return results[
+        [
+            "movieId",
+            "title",
+            "genres",
+            "hybrid_score",
+            "xgboost_score",
+            "final_score",
+        ]
+    ].reset_index(drop=True)
 
 
-# Test the updated recommendation function
 if __name__ == "__main__":
-
-    liked_movies = [2571, 260]
-    disliked_movies = [480]
-
-    recommendations = recommend_hybrid(
-        liked_movies=liked_movies,
-        disliked_movies=disliked_movies,
-        top_n=10
+    results = recommend_hybrid(
+        liked_movies=[2571, 260],
+        disliked_movies=[480],
+        top_n=10,
     )
 
-    print("\n=== Recommendations With Feedback ===")
+    print("\n=== Hybrid + XGBoost Recommendations ===")
     print(
-        recommendations[
-            ["title", "genres", "hybrid_score"]
-        ].to_string(index=False)
-    )
-
-
-
-# Example: user likes two movies
-if __name__ == "__main__":
-    liked_movies = [2571, 260]
-    # 2571 = The Matrix
-    # 260 = Star Wars: Episode IV
-
-    recommendations = recommend_hybrid(
-        liked_movies,
-        top_n=10
-    )
-
-    print("\n=== Hybrid Recommendations ===")
-    print(
-        recommendations[
-            ["title", "genres", "hybrid_score"]
+        results[
+            [
+                "title",
+                "hybrid_score",
+                "xgboost_score",
+                "final_score",
+            ]
         ].to_string(index=False)
     )

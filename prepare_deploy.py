@@ -1,44 +1,52 @@
 
 from pathlib import Path
+from collections import Counter
+
 import pandas as pd
 
-SAMPLE_DIR = Path("data/sample")
 RAW_DIR = Path("data/raw")
 DEPLOY_DIR = Path("data/deploy")
-
 DEPLOY_DIR.mkdir(parents=True, exist_ok=True)
 
-# 1. Load selected movie metadata
-movies = pd.read_csv(SAMPLE_DIR / "movies.csv")
-
-# 2. Calculate popularity from sample ratings
-ratings = pd.read_csv(
-    SAMPLE_DIR / "ratings.csv",
-    usecols=["movieId"]
+# 1. Load all movies
+movies = pd.read_csv(
+    RAW_DIR / "movies.csv"
 )
 
-popularity = (
-    ratings["movieId"]
-    .value_counts()
-    .rename_axis("movieId")
-    .reset_index(name="rating_count")
+print(f"Total movies: {len(movies):,}")
+
+# 2. Count ratings per movie
+print("Counting ratings...")
+
+rating_counts = Counter()
+
+for chunk in pd.read_csv(
+    RAW_DIR / "ratings.csv",
+    usecols=["movieId"],
+    chunksize=500_000
+):
+    rating_counts.update(
+        chunk["movieId"].value_counts().to_dict()
+    )
+
+movies["rating_count"] = (
+    movies["movieId"]
+    .map(rating_counts)
+    .fillna(0)
+    .astype(int)
 )
 
-# 3. Load TMDb movie IDs
+# 3. Load TMDb ID mapping
 links = pd.read_csv(
     RAW_DIR / "links.csv",
     usecols=["movieId", "tmdbId"]
 )
 
-# 4. Combine into one movie catalog
-catalog = (
-    movies
-    .merge(popularity, on="movieId", how="left")
-    .merge(links, on="movieId", how="left")
-)
-
-catalog["rating_count"] = (
-    catalog["rating_count"].fillna(0).astype(int)
+# 4. Build deployment catalog
+catalog = movies.merge(
+    links,
+    on="movieId",
+    how="left"
 )
 
 catalog = catalog.sort_values(
@@ -46,13 +54,12 @@ catalog = catalog.sort_values(
     ascending=False
 )
 
-# 5. Save deployment catalog
-output = DEPLOY_DIR / "movie_catalog.csv"
-catalog.to_csv(output, index=False)
+# 5. Save catalog
+output_path = DEPLOY_DIR / "movie_catalog.csv"
 
-print("\n=== Deployment Catalog ===")
-print(f"Movies: {len(catalog)}")
-print(f"Movies with TMDb ID: {catalog['tmdbId'].notna().sum()}")
-print(f"Saved to: {output}")
-print("\nPreview:")
-print(catalog.head(5).to_string(index=False))
+catalog.to_csv(output_path, index=False)
+
+print("\n=== Full Deployment Catalog ===")
+print(f"Movies: {len(catalog):,}")
+print(f"Movies with TMDb ID: {catalog['tmdbId'].notna().sum():,}")
+print(f"Saved to: {output_path}")
