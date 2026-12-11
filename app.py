@@ -293,7 +293,11 @@ def start_recommendations() -> None:
         return
 
     with st.spinner("Finding movies that match your taste..."):
-        results = recommend_hybrid(liked_movies=selected, top_n=10)
+        results = recommend_hybrid(
+            liked_movies=selected,
+            top_n=10,
+            selected_genres=st.session_state.saved_genres,
+        )
 
     st.session_state.selected_likes = selected
     st.session_state.feedback = {}
@@ -352,7 +356,9 @@ def refine_recommendations() -> None:
             disliked_movies=dislikes,
             exclude_movies=list(excluded),
             top_n=10,
+            selected_genres=st.session_state.saved_genres,
         )
+
 
     st.session_state.recommendations = results
     st.session_state.recommendation_round += 1
@@ -572,7 +578,7 @@ elif st.session_state.current_step == 3:
                         score = float(movie.get("final_score", 0.0))
                         st.write("")
                         st.caption(f"Recommendation score: {score:.3f}")
-                        
+
                     # Feedback buttons below the movie details
                     st.pills(
                         "Your feedback",

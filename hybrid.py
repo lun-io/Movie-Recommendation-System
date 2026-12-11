@@ -69,12 +69,15 @@ def get_scores(neighbors, seed_movies):
     )
 
 
+
 def recommend_hybrid(
     liked_movies,
     disliked_movies=None,
     exclude_movies=None,
     top_n=10,
+    selected_genres=None,
 ):
+
     """Generate Hybrid candidates and re-rank with XGBoost."""
 
     knn, content, movies, xgb = load_models()
@@ -148,6 +151,21 @@ def recommend_hybrid(
 
     if candidates.empty:
         return pd.DataFrame()
+
+    # Filter recommendations by selected genres
+    if selected_genres:
+        genre_set = set(selected_genres)
+
+        candidates = candidates[
+            candidates["genres"].fillna("").apply(
+                lambda genres: bool(
+                    set(genres.split("|")) & genre_set
+                )
+            )
+        ].copy()
+
+        if candidates.empty:
+            return pd.DataFrame()
 
     candidates["log_rating_count"] = np.log1p(
         candidates["rating_count"].fillna(0)
