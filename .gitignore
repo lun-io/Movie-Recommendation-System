@@ -231,6 +231,11 @@ data/sample/
 # macOS
 .DS_Store
 
-# Deployment data and precomputed models
-data/deploy/
-models/
+
+# Deployment assets for the full version
+# Keep deployment catalog and the three final model files
+# Ignore temporary and legacy model outputs
+models/*
+!models/knn_neighbors_full.csv
+!models/content_neighbors_full.csv
+!models/xgboost_ranker.json
