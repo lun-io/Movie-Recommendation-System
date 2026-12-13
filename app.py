@@ -240,6 +240,7 @@ def initialize_state() -> None:
     defaults = {
         "current_step": 1,
         "saved_genres": [],
+        "no_genre_preference": False,
         "favorite_ids": [],
         "favorite_search": [],
         "movie_show_count": 12,
@@ -258,6 +259,17 @@ def initialize_state() -> None:
 
 initialize_state()
 
+def toggle_no_genre_preference() -> None:
+    st.session_state.no_genre_preference = (
+        st.session_state.get("_no_genre_preference", False)
+    )
+
+    if st.session_state.no_genre_preference:
+        st.session_state.saved_genres = []
+
+        for key in list(st.session_state.keys()):
+            if key.startswith("genre_"):
+                st.session_state[key] = False
 
 def go_to_step(step: int) -> None:
     st.session_state.current_step = step
@@ -276,6 +288,19 @@ def toggle_favorite(movie_id: int) -> None:
         selected.append(movie_id)
     st.session_state.favorite_ids = selected
     st.session_state.favorite_search = selected
+
+
+def update_watchlist(movie_id: int, widget_key: str) -> None:
+    choice = st.session_state.get(widget_key)
+
+    if choice == "📌 Watchlist":
+        if movie_id not in st.session_state.watchlist:
+            st.session_state.watchlist.append(movie_id)
+    else:
+        st.session_state.watchlist = [
+            mid for mid in st.session_state.watchlist
+            if mid != movie_id
+        ]
 
 
 def remove_from_watchlist(movie_id: int, widget_key: str | None = None) -> None:
@@ -329,11 +354,7 @@ def refine_recommendations() -> None:
         if choice in pill_to_status:
             status = pill_to_status[choice]
             st.session_state.feedback[mid] = status
-            if status == "Want to Watch":
-                if mid not in st.session_state.watchlist:
-                    st.session_state.watchlist.append(mid)
-            else:
-                st.session_state.watchlist = [item for item in st.session_state.watchlist if item != mid]
+            
 
     # Remember the current batch so the same titles do not immediately reappear.
     # Not Seen is neutral: it is not added to positive or negative preferences.
@@ -386,7 +407,13 @@ nav_cols = st.columns(3, gap="small")
 for index, (label, help_text) in enumerate(zip(step_labels, step_help), start=1):
     allowed = (
         index == 1
-        or (index == 2 and bool(st.session_state.saved_genres))
+        or (
+            index == 2
+            and (
+                bool(st.session_state.saved_genres)
+                or st.session_state.no_genre_preference
+            )
+        )
         or (index == 3 and st.session_state.recommendations is not None)
     )
     with nav_cols[index - 1]:
@@ -413,12 +440,28 @@ if st.session_state.current_step == 1:
     st.markdown('<div class="hero-copy">Start with the genres you gravitate toward. Choose as many as you like.</div>', unsafe_allow_html=True)
     st.write("")
 
+    st.info(
+        "Dataset Notice: The web uses the MovieLens 20M dataset, "
+        "with ratings collected through March 2015. "
+        "Newer movies may not be available.",
+        icon="ℹ️",
+    )
+
     all_genres = sorted({
         genre
         for value in movies["genres"].fillna("")
         for genre in str(value).split("|")
         if genre and genre != "(no genres listed)"
     })
+
+    st.checkbox(
+        "No Genre Preference — Explore all genres",
+        value=st.session_state.no_genre_preference,
+        key="_no_genre_preference",
+        on_change=toggle_no_genre_preference,
+    )
+
+    st.write("")
 
     selected_genres: list[str] = []
     genre_cols = st.columns(4, gap="medium")
@@ -427,15 +470,21 @@ if st.session_state.current_step == 1:
         if key not in st.session_state:
             st.session_state[key] = genre in st.session_state.saved_genres
         with genre_cols[index % 4]:
-            if st.checkbox(genre, key=key):
+            if st.checkbox(
+                genre,
+                key=key,
+                disabled=st.session_state.no_genre_preference,
+            ):
                 selected_genres.append(genre)
 
-    st.session_state.saved_genres = selected_genres
+    st.session_state.saved_genres = (
+        [] if st.session_state.no_genre_preference else selected_genres
+    )
     st.write("")
     st.markdown(f'<span class="metric-chip">{len(selected_genres)} genres selected</span>', unsafe_allow_html=True)
     st.write("")
     if st.button("Continue to movie selection  →", type="primary", use_container_width=True):
-        if selected_genres:
+        if selected_genres or st.session_state.no_genre_preference:
             st.session_state.current_step = 2
             st.rerun()
         else:
@@ -454,6 +503,10 @@ elif st.session_state.current_step == 2:
     # Keep the search control and browse buttons synchronized through callbacks.
     if "favorite_search" not in st.session_state:
         st.session_state.favorite_search = list(st.session_state.favorite_ids)
+    st.info(
+        "For better recommendations, we suggest selecting "
+        "5–10 movies that best reflect your taste."
+    )
     st.multiselect(
         "Search movies by title",
         options=sorted(movie_ids),
@@ -469,12 +522,24 @@ elif st.session_state.current_step == 2:
     st.write("")
 
     selected_genres = set(st.session_state.saved_genres)
-    browse = movies[
-        movies["genres"].apply(lambda value: bool(set(str(value).split("|")) & selected_genres))
-    ].copy()
+    if st.session_state.no_genre_preference:
+        browse = movies.copy()
+    else:
+        browse = movies[
+            movies["genres"].apply(
+                lambda value: bool(
+                    set(str(value).split("|")) & selected_genres
+                )
+            )
+        ].copy()
+
     browse = browse.sort_values("rating_count", ascending=False)
     show_count = min(st.session_state.movie_show_count, len(browse))
-    st.markdown("#### Popular picks in your genres")
+    st.markdown(
+    "#### Popular Movies"
+    if st.session_state.no_genre_preference
+    else "#### Popular picks in your genres"
+    )
     st.caption(f"Showing {show_count} of {len(browse)} titles, ordered by number of ratings.")
 
     visible = browse.head(show_count)
@@ -575,9 +640,15 @@ elif st.session_state.current_step == 3:
                             f'<div class="movie-meta">{year + " · " if year else ""}{genres_for_movie(movie.get("genres", ""))}</div>',
                             unsafe_allow_html=True,
                         )
-                        score = float(movie.get("final_score", 0.0))
+                        if rank <= 2:
+                            match_label = "✨ Top Match"
+                        elif rank <= 5:
+                            match_label = "⭐ Strong Match"
+                        else:
+                            match_label = "👍 Good Match"
+
                         st.write("")
-                        st.caption(f"Recommendation score: {score:.3f}")
+                        st.caption(match_label)
 
                     # Feedback buttons below the movie details
                     st.pills(
@@ -586,8 +657,9 @@ elif st.session_state.current_step == 3:
                         selection_mode="single",
                         key=widget_key,
                         label_visibility="collapsed",
+                        on_change=update_watchlist,
+                        args=(mid, widget_key),
                     )
-    
 
         st.divider()
         left_action, right_action = st.columns([1, 1.5])
