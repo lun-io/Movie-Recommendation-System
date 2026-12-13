@@ -33,17 +33,15 @@ Source: https://grouplens.org/datasets/movielens/
 
 ### 3. Hybrid Recommendation
 
-- Generates candidate movies from the KNN and content-based top-100 neighbor lists based on the user's selected favorites.
 - Combines KNN and content-based similarity scores with equal weights (50/50).
-- Uses these scores as features for XGBoost re-ranking rather than directly ranking by hybrid similarity alone.
+- Generates candidate movies based on the user's selected favorites.
 
 ### 4. XGBoost Re-Ranking
 
-- Trains an XGBoost classifier using historical MovieLens user ratings.
-- Randomly samples up to 2,000 users and retains users with sufficient positive and negative ratings.
-- Uses 10 positively rated movies as seeds and up to 30 additional rated movies as training targets per eligible user.
-- Uses five features: KNN similarity, content similarity, hybrid score, log-transformed rating count, and seed count.
-- Predicts user preference probabilities to re-rank candidate movies.
+- Uses historical MovieLens ratings to train an XGBoost classifier.
+- Considers KNN similarity, content similarity, hybrid score, and movie popularity.
+- Re-ranks recommendation candidates based on predicted user preference.
+- Supports iterative recommendations using user feedback.
 
 ## App Features
 
@@ -64,3 +62,31 @@ Movie posters are retrieved dynamically using the TMDb API.
 - XGBoost
 - Streamlit
 - TMDb API
+
+## Run Locally
+
+Install dependencies:
+
+```bash
+pip install -r requirements.txt
+```
+
+Configure the TMDb API key using Streamlit Secrets.
+
+Start the app:
+
+```bash
+streamlit run app.py
+```
+
+## Current Status
+
+Full-dataset version with KNN, content-based filtering, hybrid candidate generation, and XGBoost re-ranking.
+
+The XGBoost evaluation is preliminary. Further evaluation with leakage-free data splits is needed to establish recommendation performance.
+
+## Data Credits
+
+MovieLens dataset: GroupLens Research
+
+Movie posters and metadata: The Movie Database (TMDb)
