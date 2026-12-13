@@ -1,7 +1,7 @@
 
-# 🎬 CineMatch — Movie Recommendation System
+# 🎬 Movie Recommendation System
 
-CineMatch is a personalized movie recommendation app built with Python, machine learning, and Streamlit.
+A personalized movie recommendation app built with Python, machine learning, and Streamlit.
 
 The app uses the MovieLens 20M dataset to recommend movies based on user preferences, combining collaborative filtering, content-based filtering, and XGBoost re-ranking.
 
@@ -62,31 +62,3 @@ Movie posters are retrieved dynamically using the TMDb API.
 - XGBoost
 - Streamlit
 - TMDb API
-
-## Run Locally
-
-Install dependencies:
-
-```bash
-pip install -r requirements.txt
-```
-
-Configure the TMDb API key using Streamlit Secrets.
-
-Start the app:
-
-```bash
-streamlit run app.py
-```
-
-## Current Status
-
-Full-dataset version with KNN, content-based filtering, hybrid candidate generation, and XGBoost re-ranking.
-
-The XGBoost evaluation is preliminary. Further evaluation with leakage-free data splits is needed to establish recommendation performance.
-
-## Data Credits
-
-MovieLens dataset: GroupLens Research
-
-Movie posters and metadata: The Movie Database (TMDb)
